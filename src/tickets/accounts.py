@@ -26,6 +26,10 @@ def account_role(user):
     return None
 
 
+def account_role_context(request):
+    return {"account_role": account_role(request.user)}
+
+
 class EmailLoginForm(AuthenticationForm):
     username = forms.EmailField(
         label="E-mail",

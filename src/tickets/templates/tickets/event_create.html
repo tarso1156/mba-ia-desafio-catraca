@@ -1,0 +1,13 @@
+{% extends "tickets/base.html" %}
+
+{% block title %}Criar evento{% endblock %}
+
+{% block content %}
+  <a href="{% url 'event-list' %}">Gestão de eventos</a>
+  <h1>Criar evento</h1>
+  <form class="panel flow" method="post">
+    {% csrf_token %}
+    {% include "tickets/form_fields.html" %}
+    <button class="button" type="submit">Criar rascunho</button>
+  </form>
+{% endblock %}

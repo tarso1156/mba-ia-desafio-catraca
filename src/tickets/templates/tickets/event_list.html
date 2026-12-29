@@ -1,0 +1,24 @@
+{% extends "tickets/base.html" %}
+
+{% block title %}Gestão de eventos{% endblock %}
+
+{% block content %}
+  <h1>Gestão de eventos</h1>
+  <a class="button" href="{% url 'event-create' %}">Criar evento</a>
+  {% if events %}
+    <div class="grid">
+      {% for event in events %}
+        <article class="panel flow">
+          <h2>{{ event.name }}</h2>
+          <p><time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:'j \d\e F, H\hi' }}</time></p>
+          <p class="badge">{{ event.get_status_display }}</p>
+          <div>
+            <a class="button button--secondary" href="{% url 'event-management' event.id %}">Gerenciar evento</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>Você ainda não criou eventos.</p>
+  {% endif %}
+{% endblock %}

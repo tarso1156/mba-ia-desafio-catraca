@@ -1,0 +1,30 @@
+{% extends "tickets/base.html" %}
+
+{% block title %}{{ event.name }}{% endblock %}
+
+{% block content %}
+  <a href="{% url 'event-list' %}">Gestão de eventos</a>
+  <h1>{{ event.name }}</h1>
+  <p class="badge">{{ event.get_status_display }}</p>
+  <p><time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:'j \d\e F, H\hi' }}</time> · {{ event.venue }}</p>
+  <p>Lotação de {{ event.capacity }} · R$ {{ price|floatformat:2 }}</p>
+  {% if error %}
+    <p class="notice notice--bad" role="alert">{{ error }}</p>
+  {% endif %}
+  {% if form %}
+    <section class="panel flow" aria-labelledby="edit-title">
+      <h2 id="edit-title">Editar evento</h2>
+      <form class="flow" method="post">
+        {% csrf_token %}
+        {% include "tickets/form_fields.html" %}
+        <button class="button" type="submit">Salvar alterações</button>
+      </form>
+    </section>
+  {% endif %}
+  {% if event.status == "draft" %}
+    <form method="post" action="{% url 'event-publish' event.id %}">
+      {% csrf_token %}
+      <button class="button" type="submit">Publicar evento</button>
+    </form>
+  {% endif %}
+{% endblock %}
