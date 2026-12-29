@@ -1,17 +1,8 @@
-{% load static %}
-<!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Eventos | Catraca</title>
-  <link rel="stylesheet" href="{% static 'catraca/design-system.css' %}">
-</head>
-<body>
-  <header class="site-header">
-    <div class="shell"><span class="wordmark">Catraca</span></div>
-  </header>
-  <main class="shell page flow">
+{% extends "tickets/base.html" %}
+
+{% block title %}Eventos{% endblock %}
+
+{% block content %}
     <h1>Eventos</h1>
     {% if events %}
       <div class="grid">
@@ -32,6 +23,4 @@
     {% else %}
       <p>Nenhum evento publicado no momento.</p>
     {% endif %}
-  </main>
-</body>
-</html>
+{% endblock %}
