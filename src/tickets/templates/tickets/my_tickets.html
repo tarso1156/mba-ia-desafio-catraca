@@ -1,0 +1,29 @@
+{% extends "tickets/base.html" %}
+
+{% block title %}Meus ingressos{% endblock %}
+
+{% block content %}
+  <h1>Meus ingressos</h1>
+  {% if tickets %}
+    <div class="flow">
+      {% for ticket in tickets %}
+        <article class="ticket">
+          <div class="ticket-main flow">
+            <h2>{{ ticket.event.name }}</h2>
+            <p class="badge badge--{{ ticket.status }}">{{ ticket.get_status_display }}</p>
+            {% if ticket.checked_in and ticket.status == "confirmed" %}
+              <p class="muted">Check-in realizado</p>
+            {% endif %}
+          </div>
+          <div class="ticket-stub flow">
+            <p>Código do ingresso</p>
+            <code class="ticket-code">{{ ticket.code }}</code>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>Você ainda não comprou ingressos.</p>
+    <a class="button" href="{% url 'storefront' %}">Ver eventos</a>
+  {% endif %}
+{% endblock %}

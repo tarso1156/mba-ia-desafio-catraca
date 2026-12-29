@@ -11,7 +11,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from .accounts import ORGANIZER, account_role
 from .models import Event
-from .services import OCCUPIED
+from .services import occupied_seats
 
 
 class EventForm(forms.Form):
@@ -127,7 +127,7 @@ def edit_event(request, event_id):
 
     form = EventForm(request.POST)
     if form.is_valid():
-        occupied = event.tickets.filter(status__in=OCCUPIED).count()
+        occupied = occupied_seats(event)
         if form.cleaned_data["capacity"] >= occupied:
             form.apply(event)
             return redirect("event-management", event_id=event.id)

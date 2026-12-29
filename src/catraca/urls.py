@@ -1,7 +1,7 @@
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import path
 
-from tickets import accounts, events, views
+from tickets import accounts, checkout, events, views
 
 
 urlpatterns = [
@@ -13,6 +13,8 @@ urlpatterns = [
         redirect_authenticated_user=True,
     ), name="login"),
     path("sair/", LogoutView.as_view(), name="logout"),
+    path("eventos/<uuid:event_id>/comprar/", checkout.buy_ticket, name="ticket-buy"),
+    path("meus-ingressos/", checkout.my_tickets, name="my-tickets"),
     path("gestao/", events.event_list, name="event-list"),
     path("gestao/novo/", events.event_create, name="event-create"),
     path("gestao/<uuid:event_id>/", events.event_management, name="event-management"),

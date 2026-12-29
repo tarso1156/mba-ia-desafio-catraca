@@ -15,7 +15,11 @@
               <h2>{{ event.name }}</h2>
               <p class="muted">{{ event.venue }}</p>
               <p><strong>R$ {{ event.price|floatformat:2 }}</strong></p>
-              {% if event.sold_out %}<p class="notice">Ingressos esgotados</p>{% endif %}
+              {% if event.sold_out %}
+                <p class="notice">Ingressos esgotados</p>
+              {% elif account_role != "organizer" %}
+                <a class="button" href="{% url 'ticket-buy' event.id %}">Comprar ingresso</a>
+              {% endif %}
             </div>
           </article>
         {% endfor %}

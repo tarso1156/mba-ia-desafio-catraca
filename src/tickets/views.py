@@ -1,5 +1,4 @@
 import json
-import re
 from decimal import Decimal
 from functools import wraps
 from uuid import UUID
@@ -14,14 +13,14 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
 from .models import Ticket
-from .services import catalog, purchase
+from .services import available_seats, catalog, purchase, valid_card_number
 
 
 @require_GET
 def storefront(request):
     events = [
-        {"name": event.name, "starts_at": event.starts_at, "venue": event.venue,
-         "price": Decimal(event.price_cents) / 100, "sold_out": event.occupied >= event.capacity}
+        {"id": event.id, "name": event.name, "starts_at": event.starts_at, "venue": event.venue,
+         "price": Decimal(event.price_cents) / 100, "sold_out": available_seats(event, event.occupied) <= 0}
         for event in catalog()
     ]
     return render(request, "tickets/storefront.html", {"events": events})
@@ -46,7 +45,7 @@ def partner_required(view):
 def partner_events(request):
     events = [
         {"id": str(event.id), "name": event.name, "startsAt": event.starts_at.isoformat(),
-         "priceCents": event.price_cents, "availableSeats": event.capacity - event.occupied}
+         "priceCents": event.price_cents, "availableSeats": available_seats(event, event.occupied)}
         for event in catalog()
     ]
     return JsonResponse(events, safe=False)
@@ -62,7 +61,7 @@ def purchase_fields(request):
     card = body.get("cardNumber")
     if not isinstance(email, str) or len(email) > 254:
         raise ValueError
-    if not isinstance(card, str) or not re.fullmatch(r"[0-9]{16}", card):
+    if not valid_card_number(card):
         raise ValueError
     validate_email(email)
     return email, card

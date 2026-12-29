@@ -1,0 +1,25 @@
+{% extends "tickets/base.html" %}
+
+{% block title %}Comprar ingresso{% endblock %}
+
+{% block content %}
+  <a href="{% url 'storefront' %}">Eventos</a>
+  <h1>Comprar ingresso</h1>
+  <section class="panel flow" aria-labelledby="event-title">
+    <h2 id="event-title">{{ event.name }}</h2>
+    <p><time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:'j \d\e F, H\hi' }}</time> · {{ event.venue }}</p>
+    <p><strong>R$ {{ price|floatformat:2 }}</strong></p>
+    {% if unavailable %}
+      <p class="notice notice--bad" role="alert">Evento indisponível para compra</p>
+    {% elif sold_out %}
+      <p class="notice" role="status">Ingressos esgotados</p>
+    {% else %}
+      <form class="flow" method="post">
+        {% csrf_token %}
+        {% include "tickets/form_fields.html" %}
+        <p class="muted">Pagamento simulado. Use um cartão de teste com 16 dígitos.</p>
+        <button class="button" type="submit">Comprar ingresso</button>
+      </form>
+    {% endif %}
+  </section>
+{% endblock %}
