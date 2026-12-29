@@ -9,7 +9,7 @@ A Catraca é um projeto de venda de ingressos para eventos pequenos. O MVP prev�
 | 1. PRD que conecta as features | Documentado e validado. O PRD define 7 features, 13 dependências com critérios cross-feature e 5 waves. Todas as regras de R01 a R13 aparecem nos critérios de aceite. |
 | 2. Spec, plano e contrato por feature | Documentado e validado. Os 21 documentos incluem 26 itens verificáveis que cobrem os 21 critérios por feature e os 13 critérios cross-feature do PRD. A execução dos contratos depende da implementação. |
 | 3. Harness mínimo | Implementado e verificado em clone limpo de um snapshot local na `main`. Inclui scripts de subir, derrubar e gates, seed reexecutável, gateway simulado e `AGENTS.md`. |
-| 4. Entrega em waves | Em andamento. F01 ([PR #1](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/1)), F02 ([PR #2](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/2)) e F03 ([PR #3](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/3)) foram implementadas em branches e worktrees dedicadas e integradas à `main`. Os 20 testes passaram após a integração de F03. A comprovação de paralelismo depende dos PRs da wave 4. |
+| 4. Entrega em waves | Em andamento. F01 ([PR #1](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/1)), F02 ([PR #2](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/2)) e F03 ([PR #3](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/3)) foram integradas em ordem. F05 e F06 foram implementadas em paralelo e integradas à `main`. F07, a última wave, está pendente. |
 | 5. Avaliação independente | Pendente de implementação, execução dos contratos e publicação dos relatórios. |
 | 6. Arquivo de estado | [Tabela de acompanhamento](docs/estado.md) criada. A conclusão das features e os relatórios de avaliação ainda estão pendentes. |
 
@@ -23,7 +23,20 @@ Na verificação do harness, os seis testes passaram no PostgreSQL, incluindo du
 - [Design system](docs/design-system/README.md) com os tokens, os componentes, os padrões de tela e a referência visual do frontend.
 - [AGENTS.md](AGENTS.md) com os comandos, as regras do projeto e os artefatos.
 - [Estado das features](docs/estado.md) com status, branches, PRs e relatórios de avaliação.
-- Os links dos PRs da [wave paralela](docs/PRD.md#waves) serão registrados aqui após a integração à `main`. O avaliador verifica nas listas de commits do GitHub se o primeiro commit de cada PR é anterior ao último commit de cada um dos demais.
+- [PRs da wave paralela](#wave-4-em-paralelo) com as listas públicas de commits.
+
+### Wave 4 em paralelo
+
+Dois agentes implementaram check-in e cancelamento em branches e worktrees separadas. Os dois PRs foram integrados à `main`. Os horários em UTC de autoria e de commit coincidem.
+
+| Feature | PR | Lista de commits | Primeiro commit | Último commit |
+| --- | --- | --- | --- | --- |
+| F05 · Check-in | [#5](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/5) | [Commits de F05](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/5/commits) | `1893362` · 29/12/2026 02:16:59 | `f2553df` · 29/12/2026 02:19:09 |
+| F06 · Cancelamento | [#4](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/4) | [Commits de F06](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/4/commits) | `2513fd2` · 29/12/2026 02:16:28 | `f872b92` · 29/12/2026 02:18:06 |
+
+O primeiro commit de F05 antecede o último de F06, e o primeiro de F06 antecede o último de F05.
+
+Após os dois merges, os 27 testes passaram no PostgreSQL. No fluxo HTTP com o gateway do Compose, o check-in manteve o status do ingresso confirmado, bloqueou o uso repetido e informou o cancelamento do evento. Após cancelar, os dois ingressos confirmados ficaram `refunded` e os dois pendentes ficaram `cancelled`, um de cada canal por status. Os quatro estados permaneceram após o processamento das respostas tardias do gateway.
 
 ## Estrutura do repositório
 
@@ -69,7 +82,7 @@ curl -i -X POST "$API/api/partner/events/$EVENT_ID/purchases" \
 curl -i -H "X-Api-Key: $KEY" "$API/api/partner/tickets/ID_DO_INGRESSO"
 ```
 
-A vitrine inicial lista os eventos publicados. O fluxo do participante pela interface e as telas de gestão, check-in, cancelamento e painel seguem como parte da implementação das features.
+A vitrine lista os eventos publicados. Entre com a conta de participante para comprar e consultar seus ingressos em `/meus-ingressos/`. Entre com uma conta de organizador para criar, editar e publicar eventos em `/gestao/`. Na gestão de um evento, o dono pode registrar check-in pelo código do ingresso e cancelar o evento publicado.
 
 ## Endereços
 
@@ -91,8 +104,8 @@ A chave de parceiro local (`$KEY`) é `catraca-partner-local`. Defina `CATRACA_P
 ## Decisões técnicas
 
 - **Stack.** Python com Django, PostgreSQL e Docker Compose. A interface usa templates do Django, HTML e CSS. O mesmo projeto Django atende à interface e à API de parceiros. Um processo separado executa as tarefas do gateway simulado. O Compose coordena banco, migrações, seed, aplicação e processo de pagamentos no ambiente local.
-- **Lotação sob concorrência.** A [spec de compras](docs/features/f03-compras/spec.md) prevê uma transação com trava por evento antes do cálculo de vagas e da criação do ingresso. A mesma proteção coordena alterações de lotação e preço, respostas do gateway e cancelamento. O [contrato da API](docs/features/f04-api-parceiros/contrato.md) verifica duas rajadas de 30 compras simultâneas em eventos novos de lotação 5.
-- **Gateway assíncrono.** A compra deve gravar o ingresso pendente e a tarefa do simulador na mesma transação. O processamento aplica o resultado posteriormente, usando os tempos do enunciado. O [contrato de cancelamento](docs/features/f06-cancelamento/contrato.md) verifica que uma resposta tardia preserva os status resultantes do cancelamento.
+- **Lotação sob concorrência.** A compra usa uma transação com trava por evento antes do cálculo de vagas e da criação do ingresso. A mesma proteção coordena alterações de lotação e preço, respostas do gateway, check-in e cancelamento. O [contrato da API](docs/features/f04-api-parceiros/contrato.md) verifica duas rajadas de 30 compras simultâneas em eventos novos de lotação 5.
+- **Gateway assíncrono.** A compra grava o ingresso pendente e a tarefa do simulador na mesma transação. O processamento aplica o resultado posteriormente, usando os tempos do enunciado. O [contrato de cancelamento](docs/features/f06-cancelamento/contrato.md) verifica que uma resposta tardia preserva os status resultantes do cancelamento.
 - **Avaliação independente.** Cada feature será avaliada por um agente com contexto separado do implementador, conforme o [requisito 5](docs/enunciado/README.md#5-avaliação-independente). Os relatórios registrarão o commit avaliado, o veredito e a evidência de cada item.
 
 ## Manutenção deste README
