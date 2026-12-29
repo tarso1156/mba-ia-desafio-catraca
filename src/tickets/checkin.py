@@ -6,6 +6,8 @@ ENTRY_ALLOWED = "Entrada liberada"
 
 def register_check_in(event, code):
     """Evaluate the entry with the event already locked in the transaction."""
+    if "\x00" in code:
+        return "Ingresso inválido para este evento"
     ticket = event.tickets.select_for_update().filter(code=code).first()
     if ticket is None:
         return "Ingresso inválido para este evento"
