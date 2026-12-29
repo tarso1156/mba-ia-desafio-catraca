@@ -9,7 +9,7 @@ A Catraca é um projeto de venda de ingressos para eventos pequenos. O MVP prev�
 | 1. PRD que conecta as features | Documentado e validado. O PRD define 7 features, 13 dependências com critérios cross-feature e 5 waves. Todas as regras de R01 a R13 aparecem nos critérios de aceite. |
 | 2. Spec, plano e contrato por feature | Documentado e validado. Os 21 documentos incluem 26 itens verificáveis que cobrem os 21 critérios por feature e os 13 critérios cross-feature do PRD. A execução dos contratos depende da implementação. |
 | 3. Harness mínimo | Implementado e verificado em clone limpo de um snapshot local na `main`. Inclui scripts de subir, derrubar e gates, seed reexecutável, gateway simulado e `AGENTS.md`. |
-| 4. Entrega em waves | Em andamento. A wave 1 começou pela F01 em uma branch e worktree dedicadas. A comprovação de paralelismo depende dos PRs da wave 4. |
+| 4. Entrega em waves | Em andamento. A F01 foi implementada na wave 1 em branch e worktree dedicadas e integrada à `main` pelo [PR #1](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/1). Os 9 testes passaram na `main`. A comprovação de paralelismo depende dos PRs da wave 4. |
 | 5. Avaliação independente | Pendente de implementação, execução dos contratos e publicação dos relatórios. |
 | 6. Arquivo de estado | [Tabela de acompanhamento](docs/estado.md) criada. A conclusão das features e os relatórios de avaliação ainda estão pendentes. |
 
