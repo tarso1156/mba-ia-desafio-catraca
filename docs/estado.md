@@ -10,7 +10,7 @@ O coordenador atualiza esta tabela na `main` quando uma feature muda de estado, 
 | 4 | [F04 · API de parceiros](features/f04-api-parceiros/spec.md) | Base no harness e compra compartilhada com F03. Contrato pendente de avaliação | — | — | — |
 | 4 | [F05 · Check-in](features/f05-check-in/spec.md) | Integrada. Avaliação independente pendente | `feature/f05-check-in` | [#5](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/5) | — |
 | 4 | [F06 · Cancelamento](features/f06-cancelamento/spec.md) | Integrada. Avaliação independente pendente | `feature/f06-cancelamento` | [#4](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/4) | — |
-| 5 | [F07 · Painel](features/f07-painel/spec.md) | Pronta para iniciar | — | — | — |
+| 5 | [F07 · Painel](features/f07-painel/spec.md) | Em implementação | `feature/f07-painel` | — | — |
 
 Cada implementador consulta a [ordem das waves](PRD.md#waves) e trabalha na branch e na worktree da sua feature. Antes de executar duas features em paralelo, o coordenador atribui a edição dos arquivos compartilhados, como rotas, modelos e migrações. A integração ocorre um PR por vez, com os gates executados após cada merge.
 
