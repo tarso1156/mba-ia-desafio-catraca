@@ -1,0 +1,14 @@
+{% extends "tickets/base.html" %}
+
+{% block title %}Entrar{% endblock %}
+
+{% block content %}
+  <h1>Entrar</h1>
+  <form class="panel flow" method="post">
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {% include "tickets/form_fields.html" %}
+    <button class="button" type="submit">Entrar</button>
+  </form>
+  <p>Precisa de uma conta? <a href="{% url 'signup' %}">Criar conta</a></p>
+{% endblock %}

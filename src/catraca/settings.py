@@ -44,3 +44,10 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 PARTNER_API_KEY = os.environ["PARTNER_API_KEY"]
 SEED_PASSWORD = os.environ["SEED_PASSWORD"]
+
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "storefront"
+LOGOUT_REDIRECT_URL = "storefront"
+SESSION_ENGINE = "django.contrib.sessions.backends.db"
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"

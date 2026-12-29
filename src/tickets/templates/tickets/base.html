@@ -1,0 +1,32 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Eventos{% endblock %} | Catraca</title>
+  <link rel="stylesheet" href="{% static 'catraca/design-system.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell actions">
+      <a class="wordmark" href="{% url 'storefront' %}">Catraca</a>
+      <nav class="actions" aria-label="Conta">
+        {% if request.user.is_authenticated %}
+          <span>{{ request.user.first_name|default:request.user.email }}</span>
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="button button--secondary" type="submit">Sair</button>
+          </form>
+        {% else %}
+          <a class="button button--secondary" href="{% url 'login' %}">Entrar</a>
+          <a class="button" href="{% url 'signup' %}">Criar conta</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="shell page flow">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
