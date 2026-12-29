@@ -10,6 +10,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .accounts import ORGANIZER, account_role
+from .checkin import ENTRY_ALLOWED, register_check_in
 from .models import Event
 from .services import occupied_seats
 
@@ -82,11 +83,13 @@ def owned_event(user, event_id, *, lock=False):
     return get_object_or_404(events, id=event_id)
 
 
-def render_management(request, event, *, form=None, error=None, status=200):
+def render_management(request, event, *, form=None, error=None, checkin_message=None, status=200):
     return render(request, "tickets/event_management.html", {
         "event": event,
         "form": form,
         "error": error,
+        "checkin_message": checkin_message,
+        "checkin_allowed": checkin_message == ENTRY_ALLOWED,
         "price": Decimal(event.price_cents).scaleb(-2),
     }, status=status)
 
@@ -112,11 +115,17 @@ def event_create(request):
 @organizer_required
 @require_http_methods(["GET", "POST"])
 def event_management(request, event_id):
+    checkin_message = None
     if request.method == "POST":
-        return edit_event(request, event_id)
-    event = owned_event(request.user, event_id)
+        if request.POST.get("action") != "check-in":
+            return edit_event(request, event_id)
+        with transaction.atomic():
+            event = owned_event(request.user, event_id, lock=True)
+            checkin_message = register_check_in(event, request.POST.get("code", ""))
+    else:
+        event = owned_event(request.user, event_id)
     form = None if event.status == Event.Status.CANCELLED else EventForm.for_event(event)
-    return render_management(request, event, form=form)
+    return render_management(request, event, form=form, checkin_message=checkin_message)
 
 
 @transaction.atomic
