@@ -11,6 +11,7 @@
   {% if error %}
     <p class="notice notice--bad" role="alert">{{ error }}</p>
   {% endif %}
+  {% include "tickets/event_dashboard.html" %}
   {% if form %}
     <section class="panel flow" aria-labelledby="edit-title">
       <h2 id="edit-title">Editar evento</h2>
