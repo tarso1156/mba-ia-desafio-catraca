@@ -1,0 +1,15 @@
+# Estado das features
+
+O coordenador atualiza esta tabela na `main` quando uma feature muda de estado, ganha um PR ou recebe uma avaliação. O relatório registrado é sempre o mais recente. Uma feature passa a concluída depois da integração à `main` e da aprovação de todos os itens do contrato.
+
+| Wave | Feature | Status | Branch | PR | Último relatório |
+| --- | --- | --- | --- | --- | --- |
+| 1 | [F01 · Contas e sessões](features/f01-contas/spec.md) | Em implementação | `feature/f01-contas` | — | — |
+| 2 | [F02 · Eventos](features/f02-eventos/spec.md) | Aguardando F01 | — | — | — |
+| 3 | [F03 · Compras](features/f03-compras/spec.md) | Aguardando wave 2 | — | — | — |
+| 4 | [F04 · API de parceiros](features/f04-api-parceiros/spec.md) | Base no harness. Aguardando wave 3 para validar e completar o contrato | — | — | — |
+| 4 | [F05 · Check-in](features/f05-check-in/spec.md) | Aguardando wave 3 | — | — | — |
+| 4 | [F06 · Cancelamento](features/f06-cancelamento/spec.md) | Aguardando wave 3 | — | — | — |
+| 5 | [F07 · Painel](features/f07-painel/spec.md) | Aguardando wave 4 | — | — | — |
+
+Cada implementador consulta a [ordem das waves](PRD.md#waves) e trabalha na branch e na worktree da sua feature. Antes de executar duas features em paralelo, o coordenador atribui a edição dos arquivos compartilhados, como rotas, modelos e migrações. A integração ocorre um PR por vez, com os gates executados após cada merge.

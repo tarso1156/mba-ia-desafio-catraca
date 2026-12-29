@@ -9,9 +9,9 @@ A Catraca é um projeto de venda de ingressos para eventos pequenos. O MVP prev�
 | 1. PRD que conecta as features | Documentado e validado. O PRD define 7 features, 13 dependências com critérios cross-feature e 5 waves. Todas as regras de R01 a R13 aparecem nos critérios de aceite. |
 | 2. Spec, plano e contrato por feature | Documentado e validado. Os 21 documentos incluem 26 itens verificáveis que cobrem os 21 critérios por feature e os 13 critérios cross-feature do PRD. A execução dos contratos depende da implementação. |
 | 3. Harness mínimo | Implementado e verificado em clone limpo de um snapshot local na `main`. Inclui scripts de subir, derrubar e gates, seed reexecutável, gateway simulado e `AGENTS.md`. |
-| 4. Entrega em waves | Planejamento validado. A ordem das cinco waves respeita as 13 dependências do PRD, e a wave 4 agrupa F04, F05 e F06. A comprovação da execução em paralelo está pendente: na validação, o repositório público ainda não tinha commits publicados nem PRs. |
+| 4. Entrega em waves | Em andamento. A wave 1 começou pela F01 em uma branch e worktree dedicadas. A comprovação de paralelismo depende dos PRs da wave 4. |
 | 5. Avaliação independente | Pendente de implementação, execução dos contratos e publicação dos relatórios. |
-| 6. Arquivo de estado | Pendente. |
+| 6. Arquivo de estado | [Tabela de acompanhamento](docs/estado.md) criada. A conclusão das features e os relatórios de avaliação ainda estão pendentes. |
 
 Na verificação do harness, os seis testes passaram no PostgreSQL, incluindo duas rodadas de 30 compras simultâneas para cinco vagas. A compra HTTP retornou `202` pendente e foi confirmada pelo processo do gateway em 2–5 segundos. A seed foi reexecutada sobre a base já carregada, e o ambiente preservou as contas e o ingresso após derrubar e subir novamente. A derrubada encerrou os containers e a porta da aplicação.
 
@@ -22,7 +22,7 @@ Na verificação do harness, os seis testes passaram no PostgreSQL, incluindo du
 - [Índice das features](docs/features/README.md) com as specs, os planos, os contratos e o ambiente comum de avaliação.
 - [Design system](docs/design-system/README.md) com os tokens, os componentes, os padrões de tela e a referência visual do frontend.
 - [AGENTS.md](AGENTS.md) com os comandos, as regras do projeto e os artefatos.
-- Relatórios e arquivo de estado serão registrados aqui conforme a entrega avançar.
+- [Estado das features](docs/estado.md) com status, branches, PRs e relatórios de avaliação.
 - Os links dos PRs da [wave paralela](docs/PRD.md#waves) serão registrados aqui após a integração à `main`. O avaliador verifica nas listas de commits do GitHub se o primeiro commit de cada PR é anterior ao último commit de cada um dos demais.
 
 ## Estrutura do repositório

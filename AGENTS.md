@@ -21,4 +21,5 @@
 - [PRD](docs/PRD.md)
 - [Specs, planos e contratos](docs/features/README.md)
 - [Design system](docs/design-system/README.md)
+- [Estado das features](docs/estado.md)
 - [Estado da entrega e mapa dos artefatos](README.md#estado-do-projeto)
