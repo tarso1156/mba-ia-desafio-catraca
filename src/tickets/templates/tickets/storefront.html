@@ -1,0 +1,37 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eventos | Catraca</title>
+  <link rel="stylesheet" href="{% static 'catraca/design-system.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell"><span class="wordmark">Catraca</span></div>
+  </header>
+  <main class="shell page flow">
+    <h1>Eventos</h1>
+    {% if events %}
+      <div class="grid">
+        {% for event in events %}
+          <article class="event-card">
+            <div class="event-date">
+              <time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:'j \d\e F, H\hi' }}</time>
+            </div>
+            <div class="event-body flow">
+              <h2>{{ event.name }}</h2>
+              <p class="muted">{{ event.venue }}</p>
+              <p><strong>R$ {{ event.price|floatformat:2 }}</strong></p>
+              {% if event.sold_out %}<p class="notice">Ingressos esgotados</p>{% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>Nenhum evento publicado no momento.</p>
+    {% endif %}
+  </main>
+</body>
+</html>

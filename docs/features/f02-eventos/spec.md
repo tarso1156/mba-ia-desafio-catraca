@@ -1,0 +1,6 @@
+# F02 · Spec de eventos, gestão e vitrine
+
+- Persistir evento com ID estável, organizador dono, nome, início com data e hora, local, lotação inteira, preço em centavos e estado `draft`, `published` ou `cancelled`. Validar no servidor os campos obrigatórios, início no futuro ao salvar, lotação de pelo menos 1 e preço positivo.
+- Usar identidade e papel de F01 para listar somente eventos próprios e validar o dono antes de carregar ou alterar o evento, inclusive pela URL direta. Uma URL por evento recebe as ações de gestão e os pontos de integração de F05, F06 e F07.
+- Criar em `draft`. Publicar somente a partir de `draft`. A consulta da vitrine e de F04 usa `published`, inclusive quando o evento estiver esgotado. Expor a transição `published` → `cancelled` à ação de F06 e bloquear edição e publicação em `cancelled`.
+- **Handoff para F03.** Expor estado, lotação e preço de cada evento. A edição de lotação usa a mesma proteção por evento da compra definida em F03 e verifica a ocupação dentro dela. Alterações de preço e lotação passam pela mesma fronteira de consistência usada para ler esses valores na compra. Antes da entrega de F03, a base de ingressos ainda não tem compras. Integrar a leitura real de ocupação na wave 3.

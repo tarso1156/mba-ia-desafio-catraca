@@ -1,0 +1,105 @@
+:root {
+  color-scheme: light;
+  --paper: #f7f5fc;
+  --surface: #fff;
+  --ink: #211834;
+  --muted: #564c69;
+  --brand: #4c2a91;
+  --brand-soft: #ede4ff;
+  --line: #ded5ed;
+  --control-line: #77688e;
+  --good: #18533d;
+  --good-bg: #e0f5e9;
+  --bad: #8e253f;
+  --bad-bg: #fbe7ec;
+  --waiting: #65400b;
+  --waiting-bg: #ffefcc;
+  --refunded: #284784;
+  --refunded-bg: #e7efff;
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --body-font: system-ui, sans-serif;
+  --title-font: 'Arial Narrow', 'Liberation Sans Narrow', var(--body-font);
+  --code-font: ui-monospace, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 1rem / 1.55 var(--body-font);
+  overflow-wrap: anywhere;
+}
+
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1, h2, h3 { font-family: var(--title-font); line-height: 1.1; }
+h1 { font-size: clamp(2rem, 6vw, 3.5rem); }
+h2 { font-size: clamp(1.5rem, 4vw, 2.25rem); }
+h3 { font-size: 1.25rem; }
+a { color: var(--brand); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+
+.shell { width: min(70rem, calc(100% - 2rem)); margin-inline: auto; }
+.site-header { padding-block: var(--space-4); border-bottom: 1px solid var(--line); }
+.site-header .actions { justify-content: space-between; }
+.wordmark { font: 800 1.5rem / 1 var(--title-font); }
+.page { padding-block: clamp(1.5rem, 5vw, 3.5rem); }
+.flow > * + * { margin-block-start: var(--flow-space, var(--space-4)); }
+.grid, .metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--column-min, 17rem)), 1fr));
+  gap: var(--space-4);
+}
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.muted { color: var(--muted); }
+
+.event-card, .ticket, .metric, .panel {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: .625rem;
+}
+.event-card { overflow: clip; }
+.event-date, .event-body, .ticket-main, .ticket-stub, .metric, .panel { padding: var(--space-4); }
+.event-date { background: var(--brand-soft); color: var(--ink); font-weight: 700; }
+.event-body { --flow-space: var(--space-3); }
+.ticket { display: grid; }
+.ticket-stub { border-block-start: 2px dashed var(--control-line); }
+.ticket-code { font: 700 1.15rem / 1.4 var(--code-font); letter-spacing: .07em; }
+.metrics { --column-min: 10rem; }
+.metric dt { color: var(--muted); }
+.metric dd { font-size: 1.4rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+
+.button, .input { min-height: 2.75rem; padding: var(--space-2) var(--space-3); border: 1px solid transparent; border-radius: .375rem; font: inherit; }
+.button { display: inline-flex; align-items: center; justify-content: center; background: var(--brand); color: var(--surface); cursor: pointer; font-weight: 700; text-align: center; text-decoration: none; }
+.button:hover { background: #3d1d7a; }
+.button--secondary { background: var(--surface); color: var(--brand); border-color: var(--brand); }
+.button--secondary:hover { background: var(--brand-soft); }
+.button--danger { background: var(--bad); }
+.button--danger:hover { background: #711b31; }
+.button:disabled { background: var(--line); color: var(--muted); cursor: not-allowed; }
+.field { display: grid; gap: var(--space-1); }
+.field label { font-weight: 700; }
+.input { width: 100%; color: var(--ink); background: var(--surface); border-color: var(--control-line); }
+.input[aria-invalid='true'] { border-color: var(--bad); }
+.field-error { color: var(--bad); }
+
+.badge { display: inline-block; padding: var(--space-1) var(--space-2); border-radius: .25rem; background: var(--brand-soft); font-size: .875rem; font-weight: 700; }
+.badge--pending { color: var(--waiting); background: var(--waiting-bg); }
+.badge--confirmed, .notice--good { color: var(--good); background: var(--good-bg); }
+.badge--declined, .notice--bad { color: var(--bad); background: var(--bad-bg); }
+.badge--cancelled { color: var(--muted); background: var(--line); }
+.badge--refunded { color: var(--refunded); background: var(--refunded-bg); }
+.notice { padding: var(--space-3) var(--space-4); border-inline-start: .25rem solid currentColor; border-radius: .25rem; }
+.notice:not(.notice--good, .notice--bad) { background: var(--brand-soft); }
+
+@media (min-width: 38rem) {
+  .ticket { grid-template-columns: minmax(0, 1fr) minmax(9rem, max-content); }
+  .ticket-stub { border-block-start: 0; border-inline-start: 2px dashed var(--control-line); }
+}

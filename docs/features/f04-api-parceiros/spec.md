@@ -1,0 +1,6 @@
+# F04 · Spec da API de parceiros
+
+- Aplicar a autenticação `X-Api-Key` antes de validar dados de entrada ou consultar recursos, nas três rotas. Ler a chave esperada da configuração do ambiente. Se a chave da requisição estiver ausente ou for inválida, devolver `401` e `{"error":"unauthorized"}`.
+- `GET /api/partner/events` usa os eventos publicados de F02 e o cálculo de vagas de F03. Serializar cada evento com `id`, `name`, `startsAt`, `priceCents` e `availableSeats` e responder `200`. Eventos publicados esgotados continuam listados com zero vagas.
+- `POST /api/partner/events/{eventId}/purchases` exige JSON com `buyerEmail` válido e `cardNumber` de 16 dígitos. Validar o corpo antes de chamar F03. Converter corpo inválido em `422 invalid_request`, evento indisponível em `404 event_not_available` e falta de vaga em `409 sold_out`. A elegibilidade do evento precede o teste de vaga dentro de F03. Na compra aceita, responder `202` com `ticketId`, `code` e `status: "pending"`.
+- `GET /api/partner/tickets/{ticketId}` consulta F03 independentemente da origem da compra. Responder `200` com `ticketId`, `code`, `eventId`, `status` e `checkedIn` ou `404 ticket_not_found`. IDs são strings e os erros usam `{"error":"<código>"}`. Usar os cinco valores de status definidos no brief e um booleano de check-in.

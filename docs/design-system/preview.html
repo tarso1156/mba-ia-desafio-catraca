@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design system da Catraca</title>
+  <link rel="stylesheet" href="../../src/static/catraca/design-system.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell actions">
+      <span class="wordmark">Catraca</span>
+      <nav class="actions" aria-label="Exemplos">
+        <a href="#vitrine">Vitrine</a>
+        <a href="#ingresso">Meus ingressos</a>
+        <a href="#gestao">Gestão</a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell page flow">
+    <h1>Design system</h1>
+    <section id="vitrine" class="flow">
+      <h2>Vitrine</h2>
+      <div class="grid">
+        <article class="event-card">
+          <div class="event-date"><time datetime="2027-02-05T21:00:00-03:00">5 de fevereiro, 21h</time></div>
+          <div class="event-body flow">
+            <h3>Jazz no Porão</h3>
+            <p class="muted">Bar do Porão</p>
+            <div class="actions">
+              <strong>R$ 100,00</strong>
+              <button class="button" type="button">Comprar ingresso</button>
+            </div>
+          </div>
+        </article>
+        <article class="event-card">
+          <div class="event-date"><time datetime="2027-02-06T14:00:00-03:00">6 de fevereiro, 14h</time></div>
+          <div class="event-body flow">
+            <h3>Oficina de serigrafia</h3>
+            <p class="muted">Ateliê da Vila</p>
+            <div class="actions">
+              <strong>R$ 75,00</strong>
+              <button class="button" type="button" disabled>Ingressos esgotados</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section id="ingresso" class="flow">
+      <h2>Meus ingressos</h2>
+      <article class="ticket">
+        <div class="ticket-main flow">
+          <h3>Jazz no Porão</h3>
+          <span class="badge badge--confirmed">confirmado</span>
+        </div>
+        <div class="ticket-stub">
+          <p class="muted">Código do ingresso</p>
+          <code class="ticket-code">K7Q2M9XA</code>
+        </div>
+      </article>
+      <div class="actions" aria-label="Outros status de ingresso">
+        <span class="badge badge--pending">pendente</span>
+        <span class="badge badge--declined">recusado</span>
+        <span class="badge badge--cancelled">cancelado</span>
+        <span class="badge badge--refunded">estornado</span>
+      </div>
+    </section>
+    <section id="gestao" class="flow">
+      <h2>Gestão de Jazz no Porão</h2>
+      <dl class="metrics">
+        <div class="metric"><dt>Confirmados</dt><dd>3</dd></div>
+        <div class="metric"><dt>Pendentes</dt><dd>0</dd></div>
+        <div class="metric"><dt>Check-ins</dt><dd>1</dd></div>
+        <div class="metric"><dt>Vagas disponíveis</dt><dd>0</dd></div>
+        <div class="metric"><dt>Receita</dt><dd>R$ 350,00</dd></div>
+        <div class="metric"><dt>Estornados</dt><dd>0</dd></div>
+      </dl>
+      <section class="panel flow">
+        <h3>Check-in</h3>
+        <div class="field">
+          <label for="codigo">Código do ingresso</label>
+          <input class="input" id="codigo" type="text" value="K7Q2M9XA" autocomplete="off" spellcheck="false">
+        </div>
+        <button class="button" type="button">Validar ingresso</button>
+        <p class="notice notice--good" role="status">Entrada liberada</p>
+      </section>
+      <div class="actions">
+        <button class="button button--secondary" type="button">Editar evento</button>
+        <button class="button button--danger" type="button">Cancelar evento</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

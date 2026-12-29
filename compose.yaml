@@ -1,0 +1,59 @@
+x-app: &app
+  build:
+    context: .
+    network: ${CATRACA_BUILD_NETWORK:-default}
+  environment:
+    DJANGO_SECRET_KEY: catraca-insecure-local-django-key
+    POSTGRES_HOST: db
+    POSTGRES_DB: catraca
+    POSTGRES_USER: catraca
+    POSTGRES_PASSWORD: catraca-local-db
+    PARTNER_API_KEY: ${CATRACA_PARTNER_KEY:-catraca-partner-local}
+    SEED_PASSWORD: ${CATRACA_SEED_PASSWORD:-catraca-local-2026}
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: catraca
+      POSTGRES_USER: catraca
+      POSTGRES_PASSWORD: catraca-local-db
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, catraca, -d, catraca]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  init:
+    <<: *app
+    command: [sh, -ec, 'python manage.py migrate --noinput && python manage.py seed']
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    <<: *app
+    command: [python, manage.py, runserver, '0.0.0.0:8000', --noreload]
+    ports:
+      - '127.0.0.1:${CATRACA_PORT:-8000}:8000'
+    healthcheck:
+      test: [CMD, python, -c, 'from urllib.request import urlopen; urlopen("http://127.0.0.1:8000/", timeout=2).close()']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  gateway:
+    <<: *app
+    command: [python, manage.py, run_gateway]
+    restart: on-failure
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+volumes:
+  postgres-data:

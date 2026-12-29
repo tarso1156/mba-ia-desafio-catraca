@@ -1,0 +1,100 @@
+# Catraca
+
+A Catraca é um projeto de venda de ingressos para eventos pequenos. O MVP prevê uma vitrine para participantes, uma API de parceiros e uma área de gestão onde o organizador publica e cancela eventos, realiza check-in e acompanha o painel. Os dois canais de venda compartilham a lotação e o estado dos ingressos.
+
+## Estado do projeto
+
+| Requisito | Estado |
+| --- | --- |
+| 1. PRD que conecta as features | Documentado e validado. O PRD define 7 features, 13 dependências com critérios cross-feature e 5 waves. Todas as regras de R01 a R13 aparecem nos critérios de aceite. |
+| 2. Spec, plano e contrato por feature | Documentado e validado. Os 21 documentos incluem 26 itens verificáveis que cobrem os 21 critérios por feature e os 13 critérios cross-feature do PRD. A execução dos contratos depende da implementação. |
+| 3. Harness mínimo | Implementado e verificado em clone limpo de um snapshot local na `main`. Inclui scripts de subir, derrubar e gates, seed reexecutável, gateway simulado e `AGENTS.md`. |
+| 4. Entrega em waves | Planejamento validado. A ordem das cinco waves respeita as 13 dependências do PRD, e a wave 4 agrupa F04, F05 e F06. A comprovação da execução em paralelo está pendente: na validação, o repositório público ainda não tinha commits publicados nem PRs. |
+| 5. Avaliação independente | Pendente de implementação, execução dos contratos e publicação dos relatórios. |
+| 6. Arquivo de estado | Pendente. |
+
+Na verificação do harness, os seis testes passaram no PostgreSQL, incluindo duas rodadas de 30 compras simultâneas para cinco vagas. A compra HTTP retornou `202` pendente e foi confirmada pelo processo do gateway em 2–5 segundos. A seed foi reexecutada sobre a base já carregada, e o ambiente preservou as contas e o ingresso após derrubar e subir novamente. A derrubada encerrou os containers e a porta da aplicação.
+
+## Mapa dos artefatos
+
+- [Enunciado original](docs/enunciado/README.md) com o brief, as regras, os critérios de aceite e o Fluxo do avaliador.
+- [PRD](docs/PRD.md) com as features, os handoffs, o grafo de dependências, as waves e os critérios de aceite.
+- [Índice das features](docs/features/README.md) com as specs, os planos, os contratos e o ambiente comum de avaliação.
+- [Design system](docs/design-system/README.md) com os tokens, os componentes, os padrões de tela e a referência visual do frontend.
+- [AGENTS.md](AGENTS.md) com os comandos, as regras do projeto e os artefatos.
+- Relatórios e arquivo de estado serão registrados aqui conforme a entrega avançar.
+- Os links dos PRs da [wave paralela](docs/PRD.md#waves) serão registrados aqui após a integração à `main`. O avaliador verifica nas listas de commits do GitHub se o primeiro commit de cada PR é anterior ao último commit de cada um dos demais.
+
+## Estrutura do repositório
+
+| Caminho | Conteúdo |
+| --- | --- |
+| [`src/manage.py`](src/manage.py) | Ponto de entrada dos comandos do Django. |
+| [`src/catraca/`](src/catraca/) | Configuração e rotas do projeto Django. |
+| [`src/tickets/`](src/tickets/) | Aplicação Django com modelos, serviços, templates, migrações e testes. |
+| [`src/static/`](src/static/) | Arquivos estáticos da aplicação, incluindo o CSS do design system. |
+| [`scripts/`](scripts/) | Comandos do ambiente local. |
+| [`docs/`](docs/) | Documentação do projeto. |
+| [`docs/enunciado/`](docs/enunciado/) | Enunciado original. |
+
+A imagem Docker copia `src/` para `/app/src` e executa o Django a partir desse diretório. Use os comandos do Compose na raiz do repositório.
+
+## Como rodar
+
+Use Docker com o plugin Docker Compose. Python e PostgreSQL são executados em containers. Os scripts funcionam a partir da raiz do repositório.
+
+| Comando | Resultado |
+| --- | --- |
+| `./scripts/up` | Constrói a imagem, sobe o PostgreSQL, aplica as migrações, carrega a seed e espera a aplicação ficar disponível. |
+| `./scripts/down` | Encerra os serviços e mantém os dados locais no volume do PostgreSQL. |
+| `./scripts/gates` | Sobe o ambiente, valida a configuração e as migrações e roda os testes automatizados em um banco de teste PostgreSQL. |
+| `docker compose exec -T web python manage.py seed` | Reexecuta a seed sobre a base em uso, preservando as contas e o evento já criados. |
+
+Em Linux, se a rede de build do Docker não resolver o PyPI mas o host tiver acesso, rode `CATRACA_BUILD_NETWORK=host ./scripts/up` ou `CATRACA_BUILD_NETWORK=host ./scripts/gates`. A opção vale para a instalação de dependências no build. Os serviços continuam na rede do Compose.
+
+### Exercitar uma venda simulada
+
+A seed inclui **Jazz no Porão**, um evento publicado que permite testar o gateway pela API sem preparar o catálogo. O comando abaixo retorna `202` com `ticketId`, `code` e `status: "pending"`. Use o `ticketId` retornado na consulta seguinte. Com o cartão de teste final `0001`, o ingresso muda para `confirmed` quando o gateway processa a tarefa.
+
+```sh
+API=http://127.0.0.1:8000
+KEY=catraca-partner-local
+EVENT_ID=b698c9b3-2da1-4b16-b9fb-dafa08799f87
+
+curl -i -X POST "$API/api/partner/events/$EVENT_ID/purchases" \
+  -H "X-Api-Key: $KEY" -H 'Content-Type: application/json' \
+  -d '{"buyerEmail":"comprador@example.com","cardNumber":"4000000000000001"}'
+
+# Substitua pelo ticketId retornado e consulte após a resposta do gateway.
+curl -i -H "X-Api-Key: $KEY" "$API/api/partner/tickets/ID_DO_INGRESSO"
+```
+
+A vitrine inicial lista os eventos publicados. O fluxo do participante pela interface e as telas de gestão, check-in, cancelamento e painel seguem como parte da implementação das features.
+
+## Endereços
+
+- **Interface (`$WEB`)** `http://127.0.0.1:8000/`
+- **Base da API (`$API`)** `http://127.0.0.1:8000` com rotas em `/api/partner/`.
+
+Altere a porta local com `CATRACA_PORT`, se necessário.
+
+## Credenciais
+
+| Conta | E-mail | Senha local inicial |
+| --- | --- | --- |
+| Organizador A | `organizador-a@catraca.test` | `catraca-local-2026` |
+| Organizador B | `organizador-b@catraca.test` | `catraca-local-2026` |
+| Participante | `participante@catraca.test` | `catraca-local-2026` |
+
+A chave de parceiro local (`$KEY`) é `catraca-partner-local`. Defina `CATRACA_PARTNER_KEY` para usar outra chave local. `CATRACA_SEED_PASSWORD` altera a senha inicial de contas que ainda serão criadas. O gateway vem simulado e usa somente os cartões de teste do brief.
+
+## Decisões técnicas
+
+- **Stack.** Python com Django, PostgreSQL e Docker Compose. A interface usa templates do Django, HTML e CSS. O mesmo projeto Django atende à interface e à API de parceiros. Um processo separado executa as tarefas do gateway simulado. O Compose coordena banco, migrações, seed, aplicação e processo de pagamentos no ambiente local.
+- **Lotação sob concorrência.** A [spec de compras](docs/features/f03-compras/spec.md) prevê uma transação com trava por evento antes do cálculo de vagas e da criação do ingresso. A mesma proteção coordena alterações de lotação e preço, respostas do gateway e cancelamento. O [contrato da API](docs/features/f04-api-parceiros/contrato.md) verifica duas rajadas de 30 compras simultâneas em eventos novos de lotação 5.
+- **Gateway assíncrono.** A compra deve gravar o ingresso pendente e a tarefa do simulador na mesma transação. O processamento aplica o resultado posteriormente, usando os tempos do enunciado. O [contrato de cancelamento](docs/features/f06-cancelamento/contrato.md) verifica que uma resposta tardia preserva os status resultantes do cancelamento.
+- **Avaliação independente.** Cada feature será avaliada por um agente com contexto separado do implementador, conforme o [requisito 5](docs/enunciado/README.md#5-avaliação-independente). Os relatórios registrarão o commit avaliado, o veredito e a evidência de cada item.
+
+## Manutenção deste README
+
+Atualize este README na mesma alteração que mudar o estado de um requisito, adicionar ou mover artefatos, decidir a stack, alterar comandos, endereços ou credenciais locais, publicar relatórios ou integrar PRs de uma wave. Registre como validado apenas o que já tiver sido verificado.
