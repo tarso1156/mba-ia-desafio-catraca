@@ -5,8 +5,8 @@ O coordenador atualiza esta tabela na `main` quando uma feature muda de estado, 
 | Wave | Feature | Status | Branch | PR | Último relatório |
 | --- | --- | --- | --- | --- | --- |
 | 1 | [F01 · Contas e sessões](features/f01-contas/spec.md) | Integrada. Avaliação completa depende de F02 e F03 | `feature/f01-contas` | [#1](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/1) | — |
-| 2 | [F02 · Eventos](features/f02-eventos/spec.md) | Em implementação | `feature/f02-eventos` | — | — |
-| 3 | [F03 · Compras](features/f03-compras/spec.md) | Aguardando wave 2 | — | — | — |
+| 2 | [F02 · Eventos](features/f02-eventos/spec.md) | Integrada. Avaliação completa depende de F03, F05, F06 e F07 | `feature/f02-eventos` | [#2](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/2) | — |
+| 3 | [F03 · Compras](features/f03-compras/spec.md) | Pronta para iniciar | — | — | — |
 | 4 | [F04 · API de parceiros](features/f04-api-parceiros/spec.md) | Base no harness. Aguardando wave 3 para validar e completar o contrato | — | — | — |
 | 4 | [F05 · Check-in](features/f05-check-in/spec.md) | Aguardando wave 3 | — | — | — |
 | 4 | [F06 · Cancelamento](features/f06-cancelamento/spec.md) | Aguardando wave 3 | — | — | — |
