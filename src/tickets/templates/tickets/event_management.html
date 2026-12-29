@@ -21,6 +21,7 @@
       </form>
     </section>
   {% endif %}
+  {% include "tickets/event_cancellation.html" %}
   {% if event.status == "draft" %}
     <form method="post" action="{% url 'event-publish' event.id %}">
       {% csrf_token %}
