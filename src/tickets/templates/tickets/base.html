@@ -13,6 +13,9 @@
       <a class="wordmark" href="{% url 'storefront' %}">Catraca</a>
       <nav class="actions" aria-label="Conta">
         {% if request.user.is_authenticated %}
+          {% if account_role == "organizer" %}
+            <a class="button button--secondary" href="{% url 'event-list' %}">Gestão de eventos</a>
+          {% endif %}
           <span>{{ request.user.first_name|default:request.user.email }}</span>
           <form method="post" action="{% url 'logout' %}">
             {% csrf_token %}

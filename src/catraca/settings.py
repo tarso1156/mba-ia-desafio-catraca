@@ -26,7 +26,10 @@ MIDDLEWARE = [
 TEMPLATES = [{
     "BACKEND": "django.template.backends.django.DjangoTemplates",
     "APP_DIRS": True,
-    "OPTIONS": {"context_processors": ["django.template.context_processors.request"]},
+    "OPTIONS": {"context_processors": [
+        "django.template.context_processors.request",
+        "tickets.accounts.account_role_context",
+    ]},
 }]
 DATABASES = {"default": {
     "ENGINE": "django.db.backends.postgresql",
