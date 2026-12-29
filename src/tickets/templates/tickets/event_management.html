@@ -27,4 +27,19 @@
       <button class="button" type="submit">Publicar evento</button>
     </form>
   {% endif %}
+  <section class="panel flow" aria-labelledby="check-in-title">
+    <h2 id="check-in-title">Check-in</h2>
+    {% if checkin_message %}
+      <p class="notice {% if checkin_allowed %}notice--good{% else %}notice--bad{% endif %}" role="status">{{ checkin_message }}</p>
+    {% endif %}
+    <form class="flow" method="post">
+      {% csrf_token %}
+      <input name="action" type="hidden" value="check-in">
+      <div>
+        <label for="ticket-code">Código do ingresso</label>
+        <input id="ticket-code" class="input" name="code" type="text" autocomplete="off" spellcheck="false" required>
+      </div>
+      <button class="button" type="submit">Fazer check-in</button>
+    </form>
+  </section>
 {% endblock %}
