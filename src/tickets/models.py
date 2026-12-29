@@ -31,6 +31,10 @@ class Event(models.Model):
 
 
 class Ticket(models.Model):
+    class Source(models.TextChoices):
+        PARTNER = "partner", "parceiro"
+        STOREFRONT = "storefront", "vitrine"
+
     class Status(models.TextChoices):
         PENDING = "pending", "pendente"
         CONFIRMED = "confirmed", "confirmado"
@@ -42,12 +46,26 @@ class Ticket(models.Model):
     code = models.CharField(max_length=32, unique=True, default=ticket_code, editable=False)
     event = models.ForeignKey(Event, on_delete=models.PROTECT, related_name="tickets")
     buyer_email = models.EmailField()
+    source = models.CharField(max_length=10, choices=Source, default=Source.PARTNER)
+    participant = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True,
+        related_name="purchased_tickets",
+    )
     price_cents = models.PositiveIntegerField()
     status = models.CharField(max_length=9, choices=Status, default=Status.PENDING)
     checked_in = models.BooleanField(default=False)
 
     class Meta:
         indexes = [models.Index(fields=["event", "status"], name="ticket_event_status_idx")]
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(source="partner", participant__isnull=True)
+                    | models.Q(source="storefront", participant__isnull=False)
+                ),
+                name="ticket_source_matches_participant",
+            ),
+        ]
 
 
 class PaymentJob(models.Model):

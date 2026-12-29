@@ -15,6 +15,8 @@
         {% if request.user.is_authenticated %}
           {% if account_role == "organizer" %}
             <a class="button button--secondary" href="{% url 'event-list' %}">Gestão de eventos</a>
+          {% elif account_role == "participant" %}
+            <a class="button button--secondary" href="{% url 'my-tickets' %}">Meus ingressos</a>
           {% endif %}
           <span>{{ request.user.first_name|default:request.user.email }}</span>
           <form method="post" action="{% url 'logout' %}">
