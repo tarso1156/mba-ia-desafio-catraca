@@ -11,6 +11,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from .accounts import ORGANIZER, account_role
 from .checkin import ENTRY_ALLOWED, register_check_in
+from .dashboard import event_metrics
 from .models import Event
 from .services import occupied_seats
 
@@ -86,6 +87,7 @@ def owned_event(user, event_id, *, lock=False):
 def render_management(request, event, *, form=None, error=None, checkin_message=None, status=200):
     return render(request, "tickets/event_management.html", {
         "event": event,
+        "metrics": event_metrics(event),
         "form": form,
         "error": error,
         "checkin_message": checkin_message,

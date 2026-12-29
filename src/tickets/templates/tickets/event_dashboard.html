@@ -1,0 +1,11 @@
+<section class="flow" aria-labelledby="dashboard-title">
+  <h2 id="dashboard-title">Painel do evento</h2>
+  <dl class="metrics">
+    <div class="metric"><dt>Confirmados</dt><dd>{{ metrics.confirmed }}</dd></div>
+    <div class="metric"><dt>Pendentes</dt><dd>{{ metrics.pending }}</dd></div>
+    <div class="metric"><dt>Check-ins</dt><dd>{{ metrics.checkins }}</dd></div>
+    <div class="metric"><dt>Vagas disponíveis</dt><dd>{{ metrics.available }}</dd></div>
+    <div class="metric"><dt>Receita</dt><dd>R$ {{ metrics.revenue|floatformat:2 }}</dd></div>
+    <div class="metric"><dt>Estornados</dt><dd>{{ metrics.refunded }}</dd></div>
+  </dl>
+</section>
