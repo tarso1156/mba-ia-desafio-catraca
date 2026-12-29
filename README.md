@@ -1,6 +1,6 @@
 # Catraca
 
-A Catraca é um projeto de venda de ingressos para eventos pequenos. O MVP prevê uma vitrine para participantes, uma API de parceiros e uma área de gestão onde o organizador publica e cancela eventos, realiza check-in e acompanha o painel. Os dois canais de venda compartilham a lotação e o estado dos ingressos.
+A Catraca é um projeto de venda de ingressos para eventos pequenos. O MVP inclui uma vitrine para participantes, uma API de parceiros e uma área de gestão onde o organizador publica e cancela eventos, realiza check-in e acompanha o painel. Os dois canais de venda compartilham a lotação e o estado dos ingressos.
 
 ## Estado do projeto
 
@@ -9,7 +9,7 @@ A Catraca é um projeto de venda de ingressos para eventos pequenos. O MVP prev�
 | 1. PRD que conecta as features | Documentado e validado. O PRD define 7 features, 13 dependências com critérios cross-feature e 5 waves. Todas as regras de R01 a R13 aparecem nos critérios de aceite. |
 | 2. Spec, plano e contrato por feature | Documentado e validado. Os 21 documentos incluem 26 itens verificáveis que cobrem os 21 critérios por feature e os 13 critérios cross-feature do PRD. A execução dos contratos depende da implementação. |
 | 3. Harness mínimo | Implementado e verificado em clone limpo de um snapshot local na `main`. Inclui scripts de subir, derrubar e gates, seed reexecutável, gateway simulado e `AGENTS.md`. |
-| 4. Entrega em waves | Em andamento. F01 ([PR #1](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/1)), F02 ([PR #2](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/2)) e F03 ([PR #3](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/3)) foram integradas em ordem. F05 e F06 foram implementadas em paralelo e integradas à `main`. F07, a última wave, está pendente. |
+| 4. Entrega em waves | Implementada e verificada. F01 ([PR #1](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/1)), F02 ([PR #2](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/2)) e F03 ([PR #3](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/3)) foram integradas em ordem. F05 e F06 foram implementadas em paralelo e integradas à `main`. O painel F07 ([PR #6](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/6)) fechou a última wave. |
 | 5. Avaliação independente | Pendente de implementação, execução dos contratos e publicação dos relatórios. |
 | 6. Arquivo de estado | [Tabela de acompanhamento](docs/estado.md) criada. A conclusão das features e os relatórios de avaliação ainda estão pendentes. |
 
@@ -37,6 +37,8 @@ Dois agentes implementaram check-in e cancelamento em branches e worktrees separ
 O primeiro commit de F05 antecede o último de F06, e o primeiro de F06 antecede o último de F05.
 
 Após os dois merges, os 27 testes passaram no PostgreSQL. No fluxo HTTP com o gateway do Compose, o check-in manteve o status do ingresso confirmado, bloqueou o uso repetido e informou o cancelamento do evento. Após cancelar, os dois ingressos confirmados ficaram `refunded` e os dois pendentes ficaram `cancelled`, um de cada canal por status. Os quatro estados permaneceram após o processamento das respostas tardias do gateway.
+
+Na integração da última wave, os 31 testes passaram no PostgreSQL. O fluxo HTTP confirmou R$ 350,00 de receita para três ingressos comprados a preços diferentes. O check-in repetido manteve a contagem em um. Depois do cancelamento e da resposta tardia do gateway, o painel manteve três estornos e os demais indicadores em zero.
 
 ## Estrutura do repositório
 
@@ -82,7 +84,7 @@ curl -i -X POST "$API/api/partner/events/$EVENT_ID/purchases" \
 curl -i -H "X-Api-Key: $KEY" "$API/api/partner/tickets/ID_DO_INGRESSO"
 ```
 
-A vitrine lista os eventos publicados. Entre com a conta de participante para comprar e consultar seus ingressos em `/meus-ingressos/`. Entre com uma conta de organizador para criar, editar e publicar eventos em `/gestao/`. Na gestão de um evento, o dono pode registrar check-in pelo código do ingresso e cancelar o evento publicado.
+A vitrine lista os eventos publicados. Entre com a conta de participante para comprar e consultar seus ingressos em `/meus-ingressos/`. Entre com uma conta de organizador para criar, editar e publicar eventos em `/gestao/`. Na gestão de um evento, o dono pode registrar check-in pelo código do ingresso e cancelar o evento publicado. O painel da mesma página mostra Confirmados, Pendentes, Check-ins, Vagas disponíveis, Receita e Estornados.
 
 ## Endereços
 
@@ -106,6 +108,7 @@ A chave de parceiro local (`$KEY`) é `catraca-partner-local`. Defina `CATRACA_P
 - **Stack.** Python com Django, PostgreSQL e Docker Compose. A interface usa templates do Django, HTML e CSS. O mesmo projeto Django atende à interface e à API de parceiros. Um processo separado executa as tarefas do gateway simulado. O Compose coordena banco, migrações, seed, aplicação e processo de pagamentos no ambiente local.
 - **Lotação sob concorrência.** A compra usa uma transação com trava por evento antes do cálculo de vagas e da criação do ingresso. A mesma proteção coordena alterações de lotação e preço, respostas do gateway, check-in e cancelamento. O [contrato da API](docs/features/f04-api-parceiros/contrato.md) verifica duas rajadas de 30 compras simultâneas em eventos novos de lotação 5.
 - **Gateway assíncrono.** A compra grava o ingresso pendente e a tarefa do simulador na mesma transação. O processamento aplica o resultado posteriormente, usando os tempos do enunciado. O [contrato de cancelamento](docs/features/f06-cancelamento/contrato.md) verifica que uma resposta tardia preserva os status resultantes do cancelamento.
+- **Painel do evento.** Uma consulta lê a lotação, o estado do evento e as métricas dos dois canais. A receita usa o preço gravado em cada ingresso confirmado. As vagas usam o mesmo cálculo da compra, inclusive após o cancelamento.
 - **Avaliação independente.** Cada feature será avaliada por um agente com contexto separado do implementador, conforme o [requisito 5](docs/enunciado/README.md#5-avaliação-independente). Os relatórios registrarão o commit avaliado, o veredito e a evidência de cada item.
 
 ## Manutenção deste README
