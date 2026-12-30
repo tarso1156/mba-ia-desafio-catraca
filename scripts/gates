@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
+export CATRACA_BUILD_NETWORK="${CATRACA_BUILD_NETWORK:-host}"
 ./scripts/up
 docker compose exec -T web python manage.py check
 docker compose exec -T web python manage.py makemigrations --check --dry-run

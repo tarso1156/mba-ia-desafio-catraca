@@ -1,0 +1,732 @@
+{
+  "info": {
+    "name": "Catraca · API de parceiros",
+    "description": "Contrato público de docs/enunciado/README.md. Importe o arquivo, suba o ambiente e execute primeiro a pasta Fluxo básico em sequência. eventId aponta para o evento da seed. Cada execução bem-sucedida da compra ocupa uma vaga. Se esgotar, ajuste eventId para um novo evento publicado com vagas. Use as pastas de erros sem dependências livremente e execute os cenários com pré-condições apenas após preparar os eventos descritos. Use somente os cartões simulados.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "partnerKey",
+      "value": "catraca-partner-local",
+      "type": "string"
+    },
+    {
+      "key": "eventId",
+      "value": "b698c9b3-2da1-4b16-b9fb-dafa08799f87",
+      "type": "string"
+    },
+    {
+      "key": "buyerEmail",
+      "value": "postman@catraca.test",
+      "type": "string"
+    },
+    {
+      "key": "ticketId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ticketCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "missingId",
+      "value": "00000000-0000-4000-8000-000000000000",
+      "type": "string"
+    },
+    {
+      "key": "soldOutEventId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Fluxo básico",
+      "item": [
+        {
+          "name": "Listar eventos disponíveis",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{partnerKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partner/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partner",
+                "events"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Catálogo tem os campos e tipos do contrato\", () => {",
+                  "    const events = pm.response.json();",
+                  "    pm.expect(events).to.be.an(\"array\");",
+                  "    events.forEach((event) => {",
+                  "        pm.expect(event).to.have.all.keys(\"id\", \"name\", \"startsAt\", \"priceCents\", \"availableSeats\");",
+                  "        pm.expect(event.id).to.match(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i);",
+                  "        pm.expect(event.name).to.be.a(\"string\");",
+                  "        pm.expect(event.startsAt).to.be.a(\"string\");",
+                  "        pm.expect(Number.isNaN(Date.parse(event.startsAt))).to.be.false;",
+                  "        pm.expect(Number.isInteger(event.priceCents) && event.priceCents > 0).to.be.true;",
+                  "        pm.expect(Number.isInteger(event.availableSeats) && event.availableSeats >= 0).to.be.true;",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comprar com aprovação rápida",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{partnerKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partner/events/{{eventId}}/purchases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partner",
+                "events",
+                "{{eventId}}",
+                "purchases"
+              ]
+            },
+            "description": "Cria um ingresso e guarda ticketId e ticketCode. Use um evento publicado com vaga.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"buyerEmail\": \"{{buyerEmail}}\",\n  \"cardNumber\": \"4000000000000001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", () => pm.response.to.have.status(202));",
+                  "pm.test(\"Compra começa pendente e fornece ID e código\", () => {",
+                  "    const ticket = pm.response.json();",
+                  "    pm.expect(ticket).to.have.all.keys(\"ticketId\", \"code\", \"status\");",
+                  "    pm.expect(ticket.ticketId).to.match(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i);",
+                  "    pm.expect(ticket.code).to.be.a(\"string\").and.not.be.empty;",
+                  "    pm.expect(ticket.status).to.eql(\"pending\");",
+                  "    pm.collectionVariables.set(\"ticketId\", ticket.ticketId);",
+                  "    pm.collectionVariables.set(\"ticketCode\", ticket.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar ingresso da compra",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{partnerKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partner/tickets/{{ticketId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partner",
+                "tickets",
+                "{{ticketId}}"
+              ]
+            },
+            "description": "Envie depois da compra. A confirmação pode levar até cinco segundos. Para ver confirmed, envie novamente após esse prazo."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Consulta devolve os campos e estados do contrato para o ingresso comprado\", () => {",
+                  "    const ticket = pm.response.json();",
+                  "    pm.expect(ticket).to.have.all.keys(\"ticketId\", \"code\", \"eventId\", \"status\", \"checkedIn\");",
+                  "    pm.expect(ticket.ticketId).to.eql(pm.collectionVariables.get(\"ticketId\"));",
+                  "    pm.expect(ticket.code).to.eql(pm.collectionVariables.get(\"ticketCode\"));",
+                  "    pm.expect(ticket.eventId).to.eql(pm.variables.get(\"eventId\"));",
+                  "    pm.expect(ticket.status).to.be.oneOf([\"pending\", \"confirmed\", \"declined\", \"cancelled\", \"refunded\"]);",
+                  "    pm.expect(ticket.checkedIn).to.be.a(\"boolean\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Erros de autenticação",
+      "item": [
+        {
+          "name": "Listagem sem chave",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partner/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partner",
+                "events"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Erro unauthorized\", () => pm.expect(pm.response.json()).to.eql({error: \"unauthorized\"}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listagem com chave inválida",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "chave-errada"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partner/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partner",
+                "events"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Erro unauthorized\", () => pm.expect(pm.response.json()).to.eql({error: \"unauthorized\"}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Compra sem chave",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partner/events/{{eventId}}/purchases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partner",
+                "events",
+                "{{eventId}}",
+                "purchases"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"buyerEmail\": \"{{buyerEmail}}\",\n  \"cardNumber\": \"4000000000000001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Erro unauthorized\", () => pm.expect(pm.response.json()).to.eql({error: \"unauthorized\"}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Compra com chave inválida",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "chave-errada"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partner/events/{{eventId}}/purchases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partner",
+                "events",
+                "{{eventId}}",
+                "purchases"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"buyerEmail\": \"{{buyerEmail}}\",\n  \"cardNumber\": \"4000000000000001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Erro unauthorized\", () => pm.expect(pm.response.json()).to.eql({error: \"unauthorized\"}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consulta sem chave",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partner/tickets/{{missingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partner",
+                "tickets",
+                "{{missingId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Erro unauthorized\", () => pm.expect(pm.response.json()).to.eql({error: \"unauthorized\"}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consulta com chave inválida",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "chave-errada"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partner/tickets/{{missingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partner",
+                "tickets",
+                "{{missingId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Erro unauthorized\", () => pm.expect(pm.response.json()).to.eql({error: \"unauthorized\"}));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Erros de contrato",
+      "item": [
+        {
+          "name": "Compra com cartão inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{partnerKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partner/events/{{eventId}}/purchases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partner",
+                "events",
+                "{{eventId}}",
+                "purchases"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"buyerEmail\": \"{{buyerEmail}}\",\n  \"cardNumber\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Erro invalid_request\", () => pm.expect(pm.response.json()).to.eql({error: \"invalid_request\"}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comprar evento inexistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{partnerKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partner/events/{{missingId}}/purchases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partner",
+                "events",
+                "{{missingId}}",
+                "purchases"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"buyerEmail\": \"{{buyerEmail}}\",\n  \"cardNumber\": \"4000000000000001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Erro event_not_available\", () => pm.expect(pm.response.json()).to.eql({error: \"event_not_available\"}));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar ingresso inexistente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{partnerKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partner/tickets/{{missingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partner",
+                "tickets",
+                "{{missingId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Erro ticket_not_found\", () => pm.expect(pm.response.json()).to.eql({error: \"ticket_not_found\"}));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cenários com pré-condições",
+      "item": [
+        {
+          "name": "Confirmar compra rápida",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{partnerKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partner/tickets/{{ticketId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partner",
+                "tickets",
+                "{{ticketId}}"
+              ]
+            },
+            "description": "Envie cinco segundos após a compra rápida, antes de cancelar o evento. Esta requisição valida o estado terminal da aprovação."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Ingresso confirmado\", () => pm.expect(pm.response.json().status).to.eql(\"confirmed\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comprar evento esgotado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{partnerKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/partner/events/{{soldOutEventId}}/purchases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "partner",
+                "events",
+                "{{soldOutEventId}}",
+                "purchases"
+              ]
+            },
+            "description": "Preencha soldOutEventId com o UUID de um evento publicado, ativo e sem vagas. Pode ser uma das rodadas do passo 15.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"buyerEmail\": \"{{buyerEmail}}\",\n  \"cardNumber\": \"4000000000000001\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Erro sold_out\", () => pm.expect(pm.response.json()).to.eql({error: \"sold_out\"}));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
