@@ -78,7 +78,7 @@ Use Docker com o plugin Docker Compose. Python e PostgreSQL são executados em c
 | `./scripts/gates` | Sobe o ambiente, valida a configuração e as migrações e roda os testes automatizados em um banco de teste PostgreSQL. |
 | `docker compose exec -T web python manage.py seed` | Reexecuta a seed sobre a base em uso, preservando as contas e o evento já criados. |
 
-Em Linux, se a rede de build do Docker não resolver o PyPI mas o host tiver acesso, rode `CATRACA_BUILD_NETWORK=host ./scripts/up` ou `CATRACA_BUILD_NETWORK=host ./scripts/gates`. A opção vale para a instalação de dependências no build. Os serviços continuam na rede do Compose.
+`./scripts/up` e `./scripts/gates` usam a rede do host por padrão durante o build da imagem. Para escolher a rede padrão do Docker para o build, rode `CATRACA_BUILD_NETWORK=default ./scripts/up` ou `CATRACA_BUILD_NETWORK=default ./scripts/gates`. Os serviços continuam na rede do Compose.
 
 ### Exercitar uma venda simulada
 

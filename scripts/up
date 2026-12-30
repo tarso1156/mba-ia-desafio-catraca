@@ -1,4 +1,4 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-exec docker compose up --build --wait --wait-timeout 90
+CATRACA_BUILD_NETWORK="${CATRACA_BUILD_NETWORK:-host}" exec docker compose up --build --wait --wait-timeout 90
