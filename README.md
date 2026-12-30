@@ -7,11 +7,11 @@ A Catraca é um projeto de venda de ingressos para eventos pequenos. O MVP inclu
 | Requisito | Estado |
 | --- | --- |
 | 1. PRD que conecta as features | Documentado e validado. O PRD define 7 features, 13 dependências com critérios cross-feature e 5 waves. Todas as regras de R01 a R13 aparecem nos critérios de aceite. |
-| 2. Spec, plano e contrato por feature | Documentado e validado. Os 21 documentos incluem 26 itens verificáveis que cobrem os 21 critérios por feature e os 13 critérios cross-feature do PRD. A execução dos contratos depende da implementação. |
+| 2. Spec, plano e contrato por feature | Documentado e validado. Os 21 documentos incluem 26 itens verificáveis que cobrem os 21 critérios por feature e os 13 critérios cross-feature do PRD. |
 | 3. Harness mínimo | Implementado e verificado em clone limpo de um snapshot local na `main`. Inclui scripts de subir, derrubar e gates, seed reexecutável, gateway simulado e `AGENTS.md`. |
 | 4. Entrega em waves | Implementada e verificada. F01 ([PR #1](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/1)), F02 ([PR #2](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/2)) e F03 ([PR #3](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/3)) foram integradas em ordem. F05 e F06 foram implementadas em paralelo e integradas à `main`. O painel F07 ([PR #6](https://github.com/tarso1156/mba-ia-desafio-catraca/pull/6)) fechou a última wave. |
-| 5. Avaliação independente | Pendente de implementação, execução dos contratos e publicação dos relatórios. |
-| 6. Arquivo de estado | [Tabela de acompanhamento](docs/estado.md) criada. A conclusão das features e os relatórios de avaliação ainda estão pendentes. |
+| 5. Avaliação independente | Concluída. Sete [relatórios](docs/features/README.md) registram a aprovação dos 26 itens dos contratos no commit `a41fd41`. |
+| 6. Arquivo de estado | [Tabela de acompanhamento](docs/estado.md) atualizada com as sete features concluídas e seus relatórios mais recentes. |
 
 Na verificação do harness, os seis testes passaram no PostgreSQL, incluindo duas rodadas de 30 compras simultâneas para cinco vagas. A compra HTTP retornou `202` pendente e foi confirmada pelo processo do gateway em 2–5 segundos. A seed foi reexecutada sobre a base já carregada, e o ambiente preservou as contas e o ingresso após derrubar e subir novamente. A derrubada encerrou os containers e a porta da aplicação.
 
@@ -19,7 +19,7 @@ Na verificação do harness, os seis testes passaram no PostgreSQL, incluindo du
 
 - [Enunciado original](docs/enunciado/README.md) com o brief, as regras, os critérios de aceite e o Fluxo do avaliador.
 - [PRD](docs/PRD.md) com as features, os handoffs, o grafo de dependências, as waves e os critérios de aceite.
-- [Índice das features](docs/features/README.md) com as specs, os planos, os contratos e o ambiente comum de avaliação.
+- [Índice das features](docs/features/README.md) com as specs, os planos, os contratos, os relatórios e o ambiente comum de avaliação.
 - [Design system](docs/design-system/README.md) com os tokens, os componentes, os padrões de tela e a referência visual do frontend.
 - [AGENTS.md](AGENTS.md) com os comandos, as regras do projeto e os artefatos.
 - [Estado das features](docs/estado.md) com status, branches, PRs e relatórios de avaliação.
@@ -39,6 +39,19 @@ O primeiro commit de F05 antecede o último de F06, e o primeiro de F06 antecede
 Após os dois merges, os 27 testes passaram no PostgreSQL. No fluxo HTTP com o gateway do Compose, o check-in manteve o status do ingresso confirmado, bloqueou o uso repetido e informou o cancelamento do evento. Após cancelar, os dois ingressos confirmados ficaram `refunded` e os dois pendentes ficaram `cancelled`, um de cada canal por status. Os quatro estados permaneceram após o processamento das respostas tardias do gateway.
 
 Na integração da última wave, os 31 testes passaram no PostgreSQL. O fluxo HTTP confirmou R$ 350,00 de receita para três ingressos comprados a preços diferentes. O check-in repetido manteve a contagem em um. Depois do cancelamento e da resposta tardia do gateway, o painel manteve três estornos e os demais indicadores em zero.
+
+### Verificação integrada
+
+Os passos 1 a 17 do [Fluxo do avaliador](docs/enunciado/README.md#fluxo-do-avaliador) foram executados em 29/12/2026 em um clone do repositório público no commit `a41fd41`. O ambiente usou a porta local 18105, PostgreSQL e os tempos padrão do gateway simulado. A opção documentada `CATRACA_BUILD_NETWORK=host` foi usada no build.
+
+| Passos | Evidência observada |
+| --- | --- |
+| 1–4 | A seed estava disponível após a subida. O evento em rascunho ficou fora dos catálogos, a data passada foi rejeitada e a publicação apresentou 2 vagas e preço de 10000 centavos na API. |
+| 5–8 | A compra da vitrine passou de pendente para confirmada em 3,22 s. A compra lenta via API retornou `202` e ocupou a última vaga. A recusa liberou uma vaga e a compra seguinte confirmou em 3,11 s. |
+| 9–11 | A redução de lotação foi rejeitada. O painel mostrou três confirmados e R$ 350,00 de receita. O check-in contou uma única entrada, e as sessões sem acesso à gestão não receberam dados do evento. |
+| 12–14 | O evento cancelado saiu dos catálogos e novas compras retornaram `404 event_not_available`. O ingresso confirmado foi estornado e o pendente permaneceu cancelado após 45 s. O painel mostrou um estorno e os demais indicadores zerados. |
+| 15–16 | Cada rajada de 30 compras retornou cinco respostas `202` e 25 respostas `409`. Os painéis mostraram cinco confirmados e zero vagas em 3,15 s e 3,14 s. A API rejeitou chaves inválidas ou ausentes nas três rotas e retornou os erros esperados para cartão inválido e ingresso inexistente. |
+| 17 | Os 31 testes dos gates passaram. A derrubada encerrou os containers e a porta do projeto isolado. O reinício preservou o login das três contas da seed. |
 
 ## Estrutura do repositório
 
@@ -109,7 +122,7 @@ A chave de parceiro local (`$KEY`) é `catraca-partner-local`. Defina `CATRACA_P
 - **Lotação sob concorrência.** A compra usa uma transação com trava por evento antes do cálculo de vagas e da criação do ingresso. A mesma proteção coordena alterações de lotação e preço, respostas do gateway, check-in e cancelamento. O [contrato da API](docs/features/f04-api-parceiros/contrato.md) verifica duas rajadas de 30 compras simultâneas em eventos novos de lotação 5.
 - **Gateway assíncrono.** A compra grava o ingresso pendente e a tarefa do simulador na mesma transação. O processamento aplica o resultado posteriormente, usando os tempos do enunciado. O [contrato de cancelamento](docs/features/f06-cancelamento/contrato.md) verifica que uma resposta tardia preserva os status resultantes do cancelamento.
 - **Painel do evento.** Uma consulta lê a lotação, o estado do evento e as métricas dos dois canais. A receita usa o preço gravado em cada ingresso confirmado. As vagas usam o mesmo cálculo da compra, inclusive após o cancelamento.
-- **Avaliação independente.** Cada feature será avaliada por um agente com contexto separado do implementador, conforme o [requisito 5](docs/enunciado/README.md#5-avaliação-independente). Os relatórios registrarão o commit avaliado, o veredito e a evidência de cada item.
+- **Avaliação independente.** Três subagentes iniciaram sessões de contexto vazio e receberam somente o escopo de avaliação. Cada um executou seus contratos em uma worktree destacada no mesmo commit e com ambiente e banco próprios no Compose. Os relatórios registram data, commit, ferramenta, modelo, veredito e evidência por item. Após o primeiro commit de um relatório, uma reavaliação deve gerar outro arquivo e atualizar o link no [arquivo de estado](docs/estado.md).
 
 ## Manutenção deste README
 
